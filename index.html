@@ -190,7 +190,6 @@
     <div class="setup-card">
       <div class="setup-badge">🎄 성탄 발표회 예배당 스크린</div>
       <h1>입장 카운트다운 영상 만들기</h1>
-      <div style="margin:-8px 0 10px;font-size:13px;color:#cbd5e1;font-weight:700;">12월 25일까지 열려 있어요</div>
 
       <div class="field-group">
         <label for="input-title">위쪽 제목 (교회·부서 이름)</label>
@@ -246,20 +245,6 @@
   </div>
 
 <script>
-  // 12월 25일까지만: 2026-12-26 00:00(한국 시간) 이후에 열면 마감 안내만 보인다.
-  // 시험용: 주소 끝에 ?today=2026-12-26 처럼 붙이면 그 날짜(한국 시간 0시)로 본다.
-  (function () {
-    const CLOSE_AT = new Date('2026-12-26T00:00:00+09:00');
-    let now = new Date();
-    const q = new URLSearchParams(location.search).get('today');
-    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { const t = new Date(q + 'T00:00:00+09:00'); if (t > now) now = t; } // 시험값은 미래 날짜로만(앞 날짜로 다시 열기 X)
-    if (now >= CLOSE_AT) {
-      document.querySelector('.setup-card').innerHTML =
-        '<div class="setup-badge">🎄 성탄 발표회 예배당 스크린</div>' +
-        '<h1 style="margin:10px 0 0;line-height:1.5;font-size:26px;word-break:keep-all;">올해 성탄 입장 카운트다운은 12월 25일로 마감했어요.<br>함께해 주셔서 감사합니다.</h1>';
-      throw new Error('closed'); // 아래 코드(폴더·만들기)는 실행하지 않음
-    }
-  })();
 
   const inputTitle = document.getElementById('input-title');
   const inputSeconds = document.getElementById('input-seconds');
