@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성탄 발표회 입장 카운트다운</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #060918;
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  /* ================= 시작 화면 ================= */
+  #start-screen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0b1437 0%, #241445 55%, #4a154b 100%);
+    padding: 24px;
+  }
+
+  .setup-card {
+    width: 100%;
+    max-width: 640px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(255, 215, 0, 0.35);
+    border-radius: 28px;
+    padding: 40px 44px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    text-align: center;
+  }
+
+  .setup-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #c0392b, #1e8449);
+    padding: 8px 22px;
+    border-radius: 999px;
+    font-size: 18px;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .setup-card h1 {
+    font-size: 34px;
+    font-weight: 900;
+    margin-bottom: 28px;
+    color: #ffd700;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  .field-group {
+    text-align: left;
+    margin-bottom: 20px;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 17px;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+
+  .field-group input {
+    width: 100%;
+    padding: 15px 18px;
+    font-size: 21px;
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-weight: 800;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    background: rgba(10, 15, 35, 0.75);
+    color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-group input:focus {
+    border-color: #ffd700;
+  }
+
+  .big-btn {
+    width: 100%;
+    padding: 19px 24px;
+    font-size: 23px;
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-weight: 900;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .big-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+
+  .big-btn:active {
+    transform: translateY(1px);
+  }
+
+  #btn-folder {
+    margin-top: 10px;
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    color: #1f1300;
+    box-shadow: 0 10px 24px rgba(253, 160, 133, 0.3);
+  }
+
+  .folder-status {
+    margin: 14px 0 24px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.32);
+    font-size: 17px;
+    line-height: 1.55;
+    color: #f8fafc;
+    min-height: 54px;
+  }
+
+  .folder-status span.highlight {
+    color: #ffd700;
+  }
+
+  #btn-start {
+    background: linear-gradient(90deg, #d63031 0%, #1e8449 100%);
+    color: #ffffff;
+    font-size: 25px;
+    padding: 21px 24px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .shortcut-hint {
+    margin-top: 18px;
+    font-size: 14px;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+
+  /* ================= 16:9 카운트다운 화면 ================= */
+  #stage-wrapper {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    background: #040712;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #stage {
+    --u: 1vw;
+    position: relative;
+    width: min(100vw, 177.7778vh);
+    height: min(100vh, 56.25vw);
+    background: linear-gradient(135deg, #0b163f 0%, #241954 50%, #581845 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+  }
+
+  #snow-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 맨 위 빨강 -> 초록 띠 */
+  .top-banner {
+    position: relative;
+    z-index: 5;
+    height: 9.5%;
+    background: linear-gradient(90deg, #c0392b 0%, #9b2c2c 45%, #1e8449 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 calc(var(--u) * 3);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    border-bottom: 2px solid rgba(255, 215, 0, 0.45);
+  }
+
+  .banner-left {
+    font-size: calc(var(--u) * 2.4);
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .banner-right {
+    font-size: calc(var(--u) * 2.4);
+    font-weight: 900;
+    color: #fff8dc;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  /* 중앙 메인 영역 (좌: 금색 원형 링 / 우: 폴라로이드) */
+  .main-area {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--u) * 1.5) calc(var(--u) * 3);
+    gap: calc(var(--u) * 2);
+    min-height: 0;
+  }
+
+  /* 왼쪽 카운트다운 링 */
+  .left-panel {
+    width: 44%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-container {
+    position: relative;
+    width: calc(var(--u) * 33);
+    height: calc(var(--u) * 33);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.45));
+  }
+
+  .ring-bg {
+    fill: rgba(8, 12, 32, 0.45);
+    stroke: rgba(255, 215, 0, 0.2);
+    stroke-width: 6.5;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke: url(#goldGrad);
+    stroke-width: 6.5;
+    stroke-linecap: round;
+    stroke-dasharray: 263.8938;
+    stroke-dashoffset: 0;
+  }
+
+  .ring-center {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .label-above {
+    font-size: calc(var(--u) * 2.5);
+    color: #ffeaa7;
+    margin-bottom: calc(var(--u) * 0.4);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  .big-number {
+    font-size: calc(var(--u) * 11.5);
+    line-height: 1;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 215, 0, 0.55);
+  }
+
+  .pop-tick {
+    animation: numPop 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  @keyframes numPop {
+    0% { transform: scale(0.75); }
+    50% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
+
+  .label-below {
+    margin-top: calc(var(--u) * 1.8);
+    font-size: calc(var(--u) * 2.5);
+    font-weight: 900;
+    color: #ffd700;
+    background: rgba(0, 0, 0, 0.32);
+    padding: calc(var(--u) * 0.7) calc(var(--u) * 2.2);
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 215, 0, 0.4);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  }
+
+  /* 오른쪽 폴라로이드 영역 */
+  .right-panel {
+    width: 56%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .polaroid-card {
+    position: absolute;
+    width: auto;
+    height: auto;
+    background: #ffffff;
+    padding: calc(var(--u) * 1.3) calc(var(--u) * 1.3) calc(var(--u) * 3.8) calc(var(--u) * 1.3);
+    border-radius: calc(var(--u) * 0.8);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+    will-change: transform, opacity;
+  }
+
+  .polaroid-photo-box {
+    width: auto;
+    height: auto;
+    background: transparent;
+    border-radius: calc(var(--u) * 0.3);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .polaroid-photo-box img {
+    width: auto;
+    height: auto;
+    max-width: calc(var(--u) * 40);
+    max-height: calc(var(--u) * 29);
+    object-fit: contain;
+    display: block;
+  }
+
+  .polaroid-fallback {
+    font-size: calc(var(--u) * 9);
+  }
+
+  /* 아래 사진 썸네일 띠 */
+  .bottom-strip {
+    position: relative;
+    z-index: 5;
+    height: 16%;
+    background: rgba(6, 10, 26, 0.68);
+    border-top: 2px solid rgba(255, 215, 0, 0.3);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .marquee-track {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 1.2);
+    width: max-content;
+    padding-left: calc(var(--u) * 1.2);
+    animation: marqueeLeft 28s linear infinite;
+  }
+
+  @keyframes marqueeLeft {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .thumb-item {
+    height: calc(var(--u) * 7.2);
+    width: calc(var(--u) * 10.5);
+    background: #ffffff;
+    padding: calc(var(--u) * 0.35);
+    border-radius: calc(var(--u) * 0.45);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #14192d;
+    display: block;
+  }
+
+  .thumb-fallback {
+    width: 100%;
+    height: 100%;
+    background: #1b2447;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--u) * 3.2);
+  }
+
+  /* ================= 마지막 10초 오버레이 ================= */
+  #ten-sec-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: #090d20;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #ten-sec-bg {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+    object-fit: cover;
+    filter: blur(22px) brightness(0.45);
+    z-index: 1;
+  }
+
+  #ten-sec-photo {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: photoZoom 0.95s ease-out;
+  }
+
+  #ten-sec-fallback {
+    position: relative;
+    z-index: 2;
+    font-size: calc(var(--u) * 18);
+  }
+
+  @keyframes photoZoom {
+    0% { transform: scale(0.94); opacity: 0.6; }
+    100% { transform: scale(1.03); opacity: 1; }
+  }
+
+  #ten-sec-number {
+    position: absolute;
+    z-index: 3;
+    font-size: calc(var(--u) * 26);
+    font-weight: 900;
+    color: #ffffff;
+    -webkit-text-stroke: calc(var(--u) * 0.55) #c0392b;
+    text-shadow:
+      0 10px 35px rgba(0, 0, 0, 0.85),
+      0 0 50px rgba(255, 215, 0, 0.9);
+    pointer-events: none;
+  }
+
+  .ten-pop {
+    animation: tenNumberPop 0.55s cubic-bezier(0.18, 1.45, 0.35, 1);
+  }
+
+  @keyframes tenNumberPop {
+    0% { transform: scale(0.35); opacity: 0; }
+    55% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ================= 0초 입장 완료 화면 ================= */
+  #finish-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: radial-gradient(circle at center, #e74c3c 0%, #961b1b 70%, #5e0d0d 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  #confetti-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .entrance-title {
+    position: relative;
+    z-index: 2;
+    font-size: calc(var(--u) * 21);
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: calc(var(--u) * 0.6);
+    text-shadow:
+      0 calc(var(--u) * 0.8) 0 #7f1010,
+      0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0, 0, 0, 0.65),
+      0 0 calc(var(--u) * 4) rgba(255, 215, 0, 0.85);
+    animation: entrancePop 0.7s cubic-bezier(0.18, 1.5, 0.35, 1);
+  }
+
+  @keyframes entrancePop {
+    0% { transform: scale(0.2) rotate(-4deg); opacity: 0; }
+    65% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .entrance-sub {
+    position: relative;
+    z-index: 2;
+    margin-top: calc(var(--u) * 2.5);
+    font-size: calc(var(--u) * 3.6);
+    font-weight: 900;
+    color: #fff3b0;
+    background: rgba(0, 0, 0, 0.25);
+    padding: calc(var(--u) * 0.9) calc(var(--u) * 3);
+    border-radius: 999px;
+    border: 2px solid rgba(255, 215, 0, 0.6);
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 일시정지 배지 */
+  #pause-badge {
+    display: none;
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.78);
+    border: 2px solid #ffd700;
+    color: #ffd700;
+    padding: calc(var(--u) * 0.8) calc(var(--u) * 2.2);
+    border-radius: 999px;
+    font-size: calc(var(--u) * 2);
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. 시작 화면 -->
+  <div id="start-screen">
+    <div class="setup-card">
+      <div class="setup-badge">🎄 성탄 발표회 예배당 스크린</div>
+      <h1>입장 카운트다운 설정</h1>
+
+      <div class="field-group">
+        <label for="input-title">위쪽 제목 (교회·부서 이름)</label>
+        <input type="text" id="input-title" value="○○교회 유년부" placeholder="예: ○○교회 유년부">
+      </div>
+
+      <div class="field-group">
+        <label for="input-seconds">카운트다운 초</label>
+        <input type="number" id="input-seconds" value="60" min="1" max="3600">
+      </div>
+
+      <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none">
+      <button type="button" class="big-btn" id="btn-folder">📁 폴더 고르기</button>
+
+      <div class="folder-status" id="folder-status">
+        폴더를 고르면 사진과 배경음악을 자동으로 불러옵니다.<br>
+        (폴더를 고르지 않아도 기본 화면으로 실행됩니다)
+      </div>
+
+      <button type="button" class="big-btn" id="btn-start">▶ 전체 화면으로 시작</button>
+      <button type="button" class="big-btn" id="btn-record" style="margin-top:12px;background:linear-gradient(135deg,#2b6fd6,#6a3fd1);">🎬 영상 파일로 저장 (mp4)</button>
+      <div class="shortcut-hint" id="record-hint">누르면 "이 탭 공유" 창이 뜹니다 → 「공유」를 누르면 카운트다운이 처음부터 끝까지 녹화되어 영상 파일로 내려받아집니다. 녹화 중엔 창을 그대로 두세요.</div>
+
+      <div class="shortcut-hint">사진·음악은 인터넷으로 올라가지 않고 이 컴퓨터 안에서만 쓰여요. 컴퓨터용 크롬에서 열어 주세요.</div>
+      <div class="shortcut-hint">
+        단축키: 스페이스바(멈춤/다시) · R(처음부터) · Esc(전체 화면 끝)
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 카운트다운 화면 (16:9) -->
+  <div id="stage-wrapper">
+    <div id="stage">
+      <canvas id="snow-canvas"></canvas>
+
+      <!-- 상단 띠 -->
+      <header class="top-banner">
+        <div class="banner-left" id="display-title">○○교회 유년부</div>
+        <div class="banner-right">🎄 성탄 발표회</div>
+      </header>
+
+      <!-- 메인 콘텐츠 -->
+      <main class="main-area">
+        <section class="left-panel">
+          <div class="ring-container">
+            <svg class="ring-svg" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff3a1"/>
+                  <stop offset="50%" stop-color="#ffd700"/>
+                  <stop offset="100%" stop-color="#e69d00"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
+              <circle class="ring-progress" id="ring-progress" cx="50" cy="50" r="42"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="label-above">입장까지</div>
+              <div class="big-number" id="countdown-number">60</div>
+            </div>
+          </div>
+          <div class="label-below">곧 친구들이 나와요!</div>
+        </section>
+
+        <section class="right-panel" id="polaroid-stage"></section>
+      </main>
+
+      <!-- 하단 썸네일 띠 -->
+      <footer class="bottom-strip">
+        <div class="marquee-track" id="marquee-track"></div>
+      </footer>
+
+      <!-- 마지막 10초 오버레이 -->
+      <div id="ten-sec-overlay">
+        <img id="ten-sec-bg" alt="">
+        <img id="ten-sec-photo" alt="">
+        <div id="ten-sec-fallback" style="display:none;">🎄</div>
+        <div id="ten-sec-number">10</div>
+      </div>
+
+      <!-- 0초 입장 완료 오버레이 -->
+      <div id="finish-overlay">
+        <canvas id="confetti-canvas"></canvas>
+        <div class="entrance-title">입장!</div>
+        <div class="entrance-sub">🎄 기쁘다 구주 오셨네 🎄</div>
+      </div>
+
+      <!-- 일시정지 안내 -->
+      <div id="pause-badge">⏸ 일시정지 (스페이스바로 계속)</div>
+    </div>
+  </div>
+
+  <audio id="bgm-audio" preload="auto"></audio>
+
+<script>
+  const startScreen = document.getElementById('start-screen');
+  const stageWrapper = document.getElementById('stage-wrapper');
+  const stage = document.getElementById('stage');
+
+  const inputTitle = document.getElementById('input-title');
+  const inputSeconds = document.getElementById('input-seconds');
+  const folderInput = document.getElementById('folder-input');
+  const btnFolder = document.getElementById('btn-folder');
+  const btnStart = document.getElementById('btn-start');
+  const folderStatus = document.getElementById('folder-status');
+
+  const displayTitle = document.getElementById('display-title');
+  const countdownNumber = document.getElementById('countdown-number');
+  const ringProgress = document.getElementById('ring-progress');
+  const polaroidStage = document.getElementById('polaroid-stage');
+  const marqueeTrack = document.getElementById('marquee-track');
+
+  const tenSecOverlay = document.getElementById('ten-sec-overlay');
+  const tenSecBg = document.getElementById('ten-sec-bg');
+  const tenSecPhoto = document.getElementById('ten-sec-photo');
+  const tenSecFallback = document.getElementById('ten-sec-fallback');
+  const tenSecNumber = document.getElementById('ten-sec-number');
+
+  const finishOverlay = document.getElementById('finish-overlay');
+  const pauseBadge = document.getElementById('pause-badge');
+  const bgmAudio = document.getElementById('bgm-audio');
+
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 42;
+  ringProgress.style.strokeDasharray = RING_CIRCUMFERENCE;
+
+  let photoUrls = [];
+  let audioUrl = '';
+  let audioName = '';
+
+  let isStarted = false;
+  let isPaused = false;
+  let isFinished = false;
+
+  let totalMs = 60000;
+  let remainingMs = 60000;
+  let lastFrameTime = 0;
+  let lastShownSecond = null;
+
+  let polaroidTimerMs = 0;
+  let photoCursor = 0;
+  let activePolaroid = null;
+
+  let fadeDelayTimeout = null;
+  let fadeInterval = null;
+
+  const fallbackIcons = ['🎄', '⭐', '🎁', '⛄', '🔔', '🕯️'];
+
+  // 반응형 기준 단위(--u) 계산
+  function updateStageUnit() {
+    if (stage.offsetWidth > 0) {
+      stage.style.setProperty('--u', (stage.offsetWidth / 100) + 'px');
+    }
+  }
+  window.addEventListener('resize', updateStageUnit);
+  document.addEventListener('fullscreenchange', updateStageUnit);
+
+  // 폴더 고르기 버튼
+  btnFolder.addEventListener('click', () => {
+    folderInput.click();
+  });
+
+  folderInput.addEventListener('change', (e) => {
+    // 기존 ObjectURL 해제
+    photoUrls.forEach(url => URL.revokeObjectURL(url));
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+
+    photoUrls = [];
+    audioUrl = '';
+    audioName = '';
+
+    const files = Array.from(e.target.files || [])
+      .filter(f => !f.name.startsWith('._'))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+
+    const allowedImageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
+    const allowedAudioExts = ['mp3', 'm4a'];
+
+    for (const file of files) {
+      const parts = file.name.split('.');
+      if (parts.length < 2) continue;
+      const ext = parts.pop().toLowerCase();
+
+      if (ext === 'heic' || ext === 'heif') {
+        continue;
+      }
+
+      if (allowedImageExts.includes(ext)) {
+        photoUrls.push(URL.createObjectURL(file));
+      } else if (allowedAudioExts.includes(ext) && !audioUrl) {
+        audioUrl = URL.createObjectURL(file);
+        audioName = file.name;
+      }
+    }
+
+    const musicText = audioName ? audioName : '없음';
+    folderStatus.innerHTML =
+      `사진 <span class="highlight">${photoUrls.length}장</span> 찾음 · 배경음악: <span class="highlight">${musicText}</span>`;
+  });
+
+  // 하단 썸네일 띠 구성 (사진이 적어도 끊김 없이 반복)
+  function buildThumbnailStrip() {
+    marqueeTrack.innerHTML = '';
+    let items = [];
+
+    if (photoUrls.length > 0) {
+      while (items.length < 18) {
+        items = items.concat(photoUrls);
+      }
+    } else {
+      while (items.length < 18) {
+        items = items.concat(fallbackIcons);
+      }
+    }
+
+    const fullLoopItems = items.concat(items);
+    const durationSec = Math.max(18, items.length * 1.6);
+    marqueeTrack.style.animationDuration = durationSec + 's';
+
+    fullLoopItems.forEach(src => {
+      const box = document.createElement('div');
+      box.className = 'thumb-item';
+      if (photoUrls.length > 0) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        box.appendChild(img);
+      } else {
+        const fb = document.createElement('div');
+        fb.className = 'thumb-fallback';
+        fb.textContent = src;
+        box.appendChild(fb);
+      }
+      marqueeTrack.appendChild(box);
+    });
+  }
+
+  // 오른쪽 폴라로이드 카드 1장 날아오기
+  function spawnPolaroidCard() {
+    const tilt = ((photoCursor % 2 === 0 ? 1 : -1) * (3 + Math.random() * 4.5)).toFixed(1);
+
+    if (activePolaroid) {
+      const oldCard = activePolaroid;
+      const oldTilt = oldCard.dataset.tilt || '0';
+      oldCard.style.transform = `translate(-18%, 12%) scale(0.68) rotate(${Number(oldTilt) - 6}deg)`;
+      oldCard.style.opacity = '0';
+      setTimeout(() => {
+        if (oldCard.parentNode) oldCard.parentNode.removeChild(oldCard);
+      }, 800);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'polaroid-card';
+    card.dataset.tilt = tilt;
+    card.style.transform = `translate(55%, -15%) scale(1.08) rotate(${Number(tilt) + 12}deg)`;
+    card.style.opacity = '0';
+
+    const photoBox = document.createElement('div');
+    photoBox.className = 'polaroid-photo-box';
+
+    if (photoUrls.length > 0) {
+      const img = document.createElement('img');
+      img.src = photoUrls[photoCursor % photoUrls.length];
+      img.alt = '';
+      photoBox.appendChild(img);
+    } else {
+      const fb = document.createElement('div');
+      fb.className = 'polaroid-fallback';
+      fb.textContent = fallbackIcons[photoCursor % fallbackIcons.length];
+      photoBox.appendChild(fb);
+    }
+
+    photoCursor++;
+    card.appendChild(photoBox);
+    polaroidStage.appendChild(card);
+    activePolaroid = card;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        card.style.transform = `translate(0, 0) scale(1) rotate(${tilt}deg)`;
+        card.style.opacity = '1';
+      });
+    });
+  }
+
+  // 마지막 10초 화면 갱신
+  function updateTenSecondScreen(sec) {
+    tenSecOverlay.style.display = 'flex';
+
+    if (photoUrls.length > 0) {
+      const src = photoUrls[photoCursor % photoUrls.length];
+      photoCursor++;
+      tenSecBg.style.display = 'block';
+      tenSecPhoto.style.display = 'block';
+      tenSecFallback.style.display = 'none';
+
+      tenSecBg.src = src;
+      tenSecPhoto.src = src;
+      tenSecPhoto.style.animation = 'none';
+      void tenSecPhoto.offsetWidth;
+      tenSecPhoto.style.animation = 'photoZoom 0.95s ease-out';
+    } else {
+      tenSecBg.style.display = 'none';
+      tenSecPhoto.style.display = 'none';
+      tenSecFallback.style.display = 'block';
+      tenSecFallback.textContent = fallbackIcons[photoCursor % fallbackIcons.length];
+      photoCursor++;
+    }
+
+    tenSecNumber.textContent = sec;
+    tenSecNumber.classList.remove('ten-pop');
+    void tenSecNumber.offsetWidth;
+    tenSecNumber.classList.add('ten-pop');
+  }
+
+  // 0초 입장 완료 처리 및 4초 후 음악 서서히 페이드아웃
+  function triggerFinish() {
+    isFinished = true;
+    tenSecOverlay.style.display = 'none';
+    finishOverlay.style.display = 'flex';
+    startConfetti();
+    if (recorder && recorder.state === 'recording') setTimeout(stopRecording, 8000);
+
+    clearAudioFade();
+    if (audioUrl && !bgmAudio.paused) {
+      fadeDelayTimeout = setTimeout(() => {
+        const stepMs = 100;
+        const fadeDurationMs = 3500;
+        const steps = fadeDurationMs / stepMs;
+        const volStep = bgmAudio.volume / steps;
+
+        fadeInterval = setInterval(() => {
+          if (isPaused) return;
+          if (bgmAudio.volume - volStep > 0.01) {
+            bgmAudio.volume = Math.max(0, bgmAudio.volume - volStep);
+          } else {
+            bgmAudio.volume = 0;
+            bgmAudio.pause();
+            clearAudioFade();
+          }
+        }, stepMs);
+      }, 4000);
+    }
+  }
+
+  function clearAudioFade() {
+    if (fadeDelayTimeout) {
+      clearTimeout(fadeDelayTimeout);
+      fadeDelayTimeout = null;
+    }
+    if (fadeInterval) {
+      clearInterval(fadeInterval);
+      fadeInterval = null;
+    }
+  }
+
+  // 카운트다운 초기화 및 시작
+  function resetAndStartCountdown() {
+    clearAudioFade();
+    stopConfetti();
+
+    const titleVal = inputTitle.value.trim() || '○○교회 유년부';
+    const secVal = Math.max(1, parseInt(inputSeconds.value, 10) || 60);
+
+    displayTitle.textContent = titleVal;
+    totalMs = secVal * 1000;
+    remainingMs = totalMs;
+    lastShownSecond = null;
+    polaroidTimerMs = 0;
+    photoCursor = 0;
+    isPaused = false;
+    isFinished = false;
+
+    pauseBadge.style.display = 'none';
+    tenSecOverlay.style.display = 'none';
+    finishOverlay.style.display = 'none';
+    polaroidStage.innerHTML = '';
+    activePolaroid = null;
+
+    marqueeTrack.style.animationPlayState = 'running';
+    buildThumbnailStrip();
+    spawnPolaroidCard();
+
+    if (audioUrl) {
+      bgmAudio.src = audioUrl;
+      bgmAudio.currentTime = 0;
+      bgmAudio.volume = 1;
+      bgmAudio.loop = true;
+      bgmAudio.play().catch(() => {});
+    }
+
+    lastFrameTime = performance.now();
+  }
+
+  // 시작 버튼 클릭
+  function startStage(useFullscreen) {
+    if (document.activeElement) document.activeElement.blur();
+
+    startScreen.style.display = 'none';
+    stageWrapper.style.display = 'flex';
+    updateStageUnit();
+
+    if (useFullscreen && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    isStarted = true;
+    initSnow();
+    resetAndStartCountdown();
+    requestAnimationFrame(mainLoop);
+  }
+  btnStart.addEventListener('click', () => startStage(true));
+
+  // 🎬 영상 파일로 저장: 이 탭 화면 + 배경음악을 녹화해 내려받기
+  let recorder = null, recChunks = [], recStream = null, recExt = 'webm', audioCtx = null, audioDest = null;
+  function pickMime() {
+    const list = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+    for (const m of list) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }
+    return '';
+  }
+  function stopRecording() {
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+  }
+  document.getElementById('btn-record').addEventListener('click', async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) {
+      alert('이 브라우저는 녹화를 지원하지 않아요. 컴퓨터용 크롬에서 열어 주세요.');
+      return;
+    }
+    try {
+      recStream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false,
+        preferCurrentTab: true,
+        selfBrowserSurface: 'include'
+      });
+    } catch (err) {
+      return; // 공유를 취소함
+    }
+    const tracks = [...recStream.getVideoTracks()];
+    if (audioUrl) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const srcNode = audioCtx.createMediaElementSource(bgmAudio);
+        audioDest = audioCtx.createMediaStreamDestination();
+        srcNode.connect(audioCtx.destination);
+        srcNode.connect(audioDest);
+      }
+      audioCtx.resume();
+      tracks.push(...audioDest.stream.getAudioTracks());
+    }
+    const mime = pickMime();
+    recExt = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+    recChunks = [];
+    recorder = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : undefined);
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+    recorder.onstop = () => {
+      recStream.getTracks().forEach((t) => t.stop());
+      document.body.style.cursor = '';
+      const blob = new Blob(recChunks, { type: recorder.mimeType || 'video/webm' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (inputTitle.value.trim() || '입장') + '_카운트다운.' + recExt;
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    recStream.getVideoTracks()[0].addEventListener('ended', stopRecording);
+    document.body.style.cursor = 'none';
+    startStage(false);
+    // 공유 안내 막대가 사라질 시간을 잠깐 준 뒤 처음부터 다시 시작하며 녹화
+    setTimeout(() => { resetAndStartCountdown(); recorder.start(1000); }, 800);
+  });
+
+  // 메인 애니메이션 & 타이머 루프
+  function mainLoop(now) {
+    if (!isStarted) return;
+
+    const dt = now - lastFrameTime;
+    lastFrameTime = now;
+
+    if (!isPaused) {
+      updateSnow();
+      if (isFinished) updateConfetti();
+    }
+
+    if (!isPaused && !isFinished) {
+      remainingMs = Math.max(0, remainingMs - dt);
+
+      // 금색 원형 링 진행률 갱신
+      const progress = totalMs > 0 ? remainingMs / totalMs : 0;
+      ringProgress.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+      const currentSec = Math.ceil(remainingMs / 1000);
+
+      if (currentSec !== lastShownSecond) {
+        lastShownSecond = currentSec;
+        countdownNumber.textContent = currentSec;
+        countdownNumber.classList.remove('pop-tick');
+        void countdownNumber.offsetWidth;
+        countdownNumber.classList.add('pop-tick');
+
+        if (currentSec <= 10 && currentSec >= 1) {
+          updateTenSecondScreen(currentSec);
+        }
+      }
+
+      // 2초마다 폴라로이드 카드 교체 (마지막 10초 이전)
+      if (currentSec > 10) {
+        polaroidTimerMs += dt;
+        if (polaroidTimerMs >= 2000) {
+          polaroidTimerMs -= 2000;
+          spawnPolaroidCard();
+        }
+      }
+
+      if (remainingMs <= 0) {
+        triggerFinish();
+      }
+    }
+
+    requestAnimationFrame(mainLoop);
+  }
+
+  // 키보드 조작: 스페이스바(멈춤/다시), R(처음부터), Esc(전체 화면 끝)
+  window.addEventListener('keydown', (e) => {
+    if (!isStarted) return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      isPaused = !isPaused;
+      pauseBadge.style.display = isPaused ? 'block' : 'none';
+      marqueeTrack.style.animationPlayState = isPaused ? 'paused' : 'running';
+
+      if (audioUrl) {
+        if (isPaused) {
+          bgmAudio.pause();
+        } else if (!isFinished || bgmAudio.volume > 0) {
+          bgmAudio.play().catch(() => {});
+        }
+      }
+    } else if (e.key === 'r' || e.key === 'R' || e.key === 'ㄱ') {
+      e.preventDefault();
+      resetAndStartCountdown();
+    }
+  });
+
+  /* ================= 눈 내리는 효과 (Canvas) ================= */
+  const snowCanvas = document.getElementById('snow-canvas');
+  const snowCtx = snowCanvas.getContext('2d');
+  let snowflakes = [];
+
+  function initSnow() {
+    snowCanvas.width = 1920;
+    snowCanvas.height = 1080;
+    snowflakes = Array.from({ length: 95 }, () => ({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: 2 + Math.random() * 4.5,
+      speedY: 0.6 + Math.random() * 1.4,
+      drift: Math.random() * Math.PI * 2,
+      opacity: 0.45 + Math.random() * 0.5
+    }));
+  }
+
+  function updateSnow() {
+    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    for (const s of snowflakes) {
+      s.y += s.speedY;
+      s.drift += 0.015;
+      s.x += Math.sin(s.drift) * 0.6;
+
+      if (s.y > snowCanvas.height + 10) {
+        s.y = -10;
+        s.x = Math.random() * snowCanvas.width;
+      }
+
+      snowCtx.beginPath();
+      snowCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      snowCtx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
+      snowCtx.fill();
+    }
+  }
+
+  /* ================= 색종이 쏟아지는 효과 (Canvas) ================= */
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  const confettiCtx = confettiCanvas.getContext('2d');
+  let confettiPieces = [];
+  let confettiActive = false;
+
+  const confettiColors = ['#ffd700', '#ffffff', '#2ecc71', '#ff7675', '#74b9ff', '#fdcb6e'];
+
+  function startConfetti() {
+    confettiCanvas.width = 1920;
+    confettiCanvas.height = 1080;
+    confettiActive = true;
+    confettiPieces = Array.from({ length: 160 }, () => ({
+      x: Math.random() * confettiCanvas.width,
+      y: Math.random() * -confettiCanvas.height,
+      w: 10 + Math.random() * 12,
+      h: 6 + Math.random() * 8,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+      speedY: 4 + Math.random() * 5.5,
+      speedX: -2 + Math.random() * 4,
+      angle: Math.random() * Math.PI * 2,
+      spin: -0.12 + Math.random() * 0.24
+    }));
+  }
+
+  function stopConfetti() {
+    confettiActive = false;
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+
+  function updateConfetti() {
+    if (!confettiActive) return;
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+    for (const c of confettiPieces) {
+      c.y += c.speedY;
+      c.x += c.speedX + Math.sin(c.angle) * 1.2;
+      c.angle += c.spin;
+
+      if (c.y > confettiCanvas.height + 20) {
+        c.y = -20;
+        c.x = Math.random() * confettiCanvas.width;
+      }
+
+      confettiCtx.save();
+      confettiCtx.translate(c.x, c.y);
+      confettiCtx.rotate(c.angle);
+      confettiCtx.fillStyle = c.color;
+      confettiCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      confettiCtx.restore();
+    }
+  }
+</script>
+</body>
+</html>
